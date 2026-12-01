@@ -22,6 +22,9 @@
           appearance = "system";
         }
         document.documentElement.setAttribute("data-theme", appearance);
+        if (window.navigator && window.navigator.standalone === true) {
+          document.documentElement.setAttribute("data-ios-standalone", "true");
+        }
         var dark =
           appearance === "dark" ||
           (appearance === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);

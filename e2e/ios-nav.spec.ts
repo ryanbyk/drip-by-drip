@@ -206,6 +206,40 @@ test("keeps the nav fixed while the screen scrolls and the document does not", a
   expect(wide.scrollTop).toBe(0);
 });
 
+test("clears iOS standalone top blur zone at rest without adding empty gap when safe-top is 0", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window.navigator, "standalone", { configurable: true, value: true });
+  });
+  await page.addInitScript(preparePage, "light");
+  await page.goto("/");
+
+  await expect(page.locator("html")).toHaveAttribute("data-ios-standalone", "true");
+  await page.getByRole("button", { name: "Reflect" }).tap();
+  const screen = page.locator(".screen");
+  await expect(screen).toBeVisible();
+  await expect(page.locator(".phone")).not.toHaveClass(/is-scrolled/);
+
+  const restPadding = await screen.evaluate((el) => Number.parseFloat(getComputedStyle(el).paddingTop));
+  expect(restPadding).toBeCloseTo(95, 0);
+
+  const titleBox = await boxOf(page.locator(".reflect-title h1"));
+  const glassBox = await boxOf(page.locator(".status-glass"));
+  expect(titleBox.y).toBeGreaterThanOrEqual(glassBox.y + glassBox.height + 35);
+
+  await screen.evaluate((el) => {
+    el.scrollTop = 80;
+  });
+  await expect(page.locator(".phone")).toHaveClass(/is-scrolled/);
+
+  await page.evaluate(() => {
+    const style = document.createElement("style");
+    style.textContent = "html{--safe-top:0px !important}";
+    document.documentElement.appendChild(style);
+  });
+  const zeroInsetPadding = await screen.evaluate((el) => Number.parseFloat(getComputedStyle(el).paddingTop));
+  expect(zeroInsetPadding).toBeCloseTo(8, 0);
+});
+
 function preparePage(theme: "light" | "dark"): void {
   const paintSafeArea = () => {
     const root = document.documentElement;

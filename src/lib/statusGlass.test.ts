@@ -24,6 +24,14 @@ describe("status glass", () => {
     expect(statusGlassOpacity(10, 67, 59)).toBeGreaterThan(0);
   });
 
+  it("stays off across iOS standalone top blur clearance before content reaches the status strip", () => {
+    expect(statusGlassOpacity(0, 95, 59)).toBe(0);
+    expect(statusGlassOpacity(36, 95, 59)).toBe(0);
+    expect(statusGlassOpacity(37, 95, 59)).toBe(0);
+    expect(statusGlassOpacity(38, 95, 59)).toBeGreaterThan(0);
+    expect(statusGlassOpacity(53, 95, 59)).toBe(1);
+  });
+
   it("fades from nothing at rest to full once the line has crossed the strip", () => {
     expect(statusGlassOpacity(0, 8, 40)).toBe(0);
     expect(statusGlassOpacity(1, 8, 40)).toBe(0);
