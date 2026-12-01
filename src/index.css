@@ -83,7 +83,10 @@
      left an empty band above every screen on phones whose viewport already
      starts below the status bar. */
   --safe-top: env(safe-area-inset-top, 0px);
-  --content-top: calc(var(--space-8) + var(--safe-top));
+  /* iOS 26+ Home Screen PWAs paint a native progressive status-bar blur that
+     fades out ~26px below safe-area-inset-top even at rest. */
+  --standalone-top-clearance: var(--space-0);
+  --content-top: calc(var(--space-8) + var(--safe-top) + var(--standalone-top-clearance));
   /* Spacing steps are the distinct gap and padding values in drip-by-drip.pen.
      The token name is that pixel step (a 2px rhythm, plus the odd steps the
      file actually uses: 3, 5, 7, 9). Use these for padding, margin, gap, and
@@ -183,6 +186,20 @@
     --ripple-1: #5c939526;
     --ripple-2: #5c939540;
     --ripple-3: #5c939566;
+  }
+}
+
+/* On iOS Home Screen PWAs (iOS 26+), WebKit's native status-bar progressive
+   blur extends ~26px below env(safe-area-inset-top) even when unscrolled.
+   Clear that band while keeping 0 extra space whenever --safe-top is 0. */
+:root[data-ios-standalone="true"] {
+  --standalone-top-clearance: clamp(var(--space-0), var(--safe-top), var(--space-28));
+}
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    :root {
+      --standalone-top-clearance: clamp(var(--space-0), var(--safe-top), var(--space-28));
+    }
   }
 }
 
